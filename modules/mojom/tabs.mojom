@@ -1,0 +1,14 @@
+// Copyright 2026 The Kore Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+module kore.mojom;
+
+// Stable Mojo surface for the essential tabs module. Phase 1 defines the
+// interface; later phases bind it to Chromium's tab strip and TabStripModel.
+interface TabsModule {
+  GetTabCount() => (int32 count);
+  CreateTab(string url) => (int32 tab_id);
+  CloseTab(int32 tab_id) => (bool closed);
+  ActivateTab(int32 tab_id) => (bool activated);
+};

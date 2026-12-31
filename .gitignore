@@ -1,0 +1,21 @@
+# Chromium checkout and depot_tools created by scripts/bootstrap.py
+.chromium/
+.depot_tools/
+
+# Local build output if someone generates inside the overlay
+out/
+build/LASTCHANGE
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Patch application metadata written into a Chromium tree, never into this repo
+*.patchinfo
+
+# Editor
+.idea/
+.vscode/
+*.swp
+.DS_Store

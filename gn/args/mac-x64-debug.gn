@@ -1,0 +1,12 @@
+# Kore debug build for macOS x64 (Intel).
+# Use this preset on an Intel Mac, or on Apple silicon when producing an
+# Intel binary. Chromium 159 still supports Intel Macs as a target.
+target_os = "mac"
+target_cpu = "x64"
+is_debug = true
+is_component_build = true
+is_chrome_branded = false
+symbol_level = 1
+blink_symbol_level = 0
+v8_symbol_level = 0
+chrome_pgo_phase = 0

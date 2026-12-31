@@ -1,0 +1,9 @@
+# Pinned Chromium release used by Kore.
+# Tag and commit were read from Chromium's public git remote and ChromiumDash
+# on 2026-12-31. Linux Chrome stable was 159.0.8154.112; Mac Chrome stable was
+# 159.0.8154.113. Kore pins the newer tag so both first-class targets share one
+# Chromium checkout.
+version=159.0.8154.113
+commit=d5259508ce2741a8a95a777bc5322901f84ffbf2
+url=https://chromium.googlesource.com/chromium/src.git
+channel=stable

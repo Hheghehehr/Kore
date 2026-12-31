@@ -1,0 +1,7 @@
+build-config-BUILDCONFIG.gn.patch
+build-config-chrome_build.gni.patch
+chrome-BUILD.gn.patch
+chrome-app-theme-chromium-BRANDING.patch
+chrome-installer-linux-common-chromium-browser.info.patch
+chrome-app-app-Info.plist.patch
+chrome-app-chromium_strings.grd.patch

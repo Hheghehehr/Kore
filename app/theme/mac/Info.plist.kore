@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Reference fragment for Kore.app. The Chromium build still generates the real
+  Info.plist from chrome/app/app-Info.plist. Phase 1 patches that template to
+  add CrProductDirName=Kore. PRODUCT_FULLNAME=Kore in BRANDING produces the
+  bundle name Kore.app. MAC_BUNDLE_ID=org.kore.Kore sets CFBundleIdentifier.
+-->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Kore</string>
+	<key>CFBundleName</key>
+	<string>Kore</string>
+	<key>CFBundleIdentifier</key>
+	<string>org.kore.Kore</string>
+	<key>CFBundleIconFile</key>
+	<string>app.icns</string>
+	<key>CrProductDirName</key>
+	<string>Kore</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+</dict>
+</plist>

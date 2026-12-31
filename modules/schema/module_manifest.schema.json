@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kore.localhost/schema/module_manifest.schema.json",
+  "title": "Kore module manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "version",
+    "kind",
+    "essential",
+    "required",
+    "disableable",
+    "replaceable"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]*$",
+      "description": "Stable module id, for example kore.tabs."
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "kind": { "type": "string", "enum": ["essential", "installable"] },
+    "essential": { "type": "boolean" },
+    "required": {
+      "type": "boolean",
+      "description": "Required modules start even in safe mode. Navigation and settings are required."
+    },
+    "disableable": { "type": "boolean" },
+    "replaceable": { "type": "boolean" },
+    "mojo_interfaces": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "description": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "required": { "const": true } } },
+      "then": {
+        "properties": {
+          "essential": { "const": true },
+          "disableable": { "const": false },
+          "replaceable": { "const": false },
+          "kind": { "const": "essential" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "installable" } } },
+      "then": {
+        "properties": {
+          "essential": { "const": false },
+          "required": { "const": false }
+        }
+      }
+    }
+  ]
+}

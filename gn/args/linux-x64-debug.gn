@@ -1,0 +1,11 @@
+# Kore debug build for Linux x64.
+# Component builds keep incremental compiles practical on a developer machine.
+target_os = "linux"
+target_cpu = "x64"
+is_debug = true
+is_component_build = true
+is_chrome_branded = false
+symbol_level = 1
+blink_symbol_level = 0
+v8_symbol_level = 0
+chrome_pgo_phase = 0

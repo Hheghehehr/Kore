@@ -1,0 +1,15 @@
+# Kore release build for macOS x64 (Intel).
+# Official Chromium Mac builds normally use hermetic Xcode. On an Intel host
+# that hermetic toolchain is the universal Xcode 26.6 set recorded in the
+# pinned Chromium mac_sdk.gni. Developer builds may use system Xcode.
+target_os = "mac"
+target_cpu = "x64"
+is_debug = false
+is_component_build = false
+is_official_build = true
+is_chrome_branded = false
+symbol_level = 0
+blink_symbol_level = 0
+chrome_pgo_phase = 0
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"

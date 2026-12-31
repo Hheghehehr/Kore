@@ -1,0 +1,18 @@
+# Copyright 2026 The Kore Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Linked from chrome/BUILD.gn by a small patch so the module runtime is part
+# of the browser binary on Linux and macOS.
+
+group("kore") {
+  deps = [
+    "//kore/app",
+    "//kore/modules",
+  ]
+}
+
+group("unittests") {
+  testonly = true
+  deps = [ "//kore/modules:kore_modules_unittests" ]
+}

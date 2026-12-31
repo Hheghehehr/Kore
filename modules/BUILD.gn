@@ -1,0 +1,26 @@
+# Copyright 2026 The Kore Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+source_set("modules") {
+  sources = [
+    "core/module_registry_impl.cc",
+    "core/module_registry_impl.h",
+    "essential/skeleton_module.cc",
+    "essential/skeleton_module.h",
+    "public/module.h",
+    "public/module_manifest.cc",
+    "public/module_manifest.h",
+    "public/module_registry.h",
+  ]
+  public_deps = [ "//kore/modules/mojom" ]
+}
+
+source_set("kore_modules_unittests") {
+  testonly = true
+  sources = [ "test/module_registry_unittest.cc" ]
+  deps = [
+    ":modules",
+    "//testing/gtest",
+  ]
+}

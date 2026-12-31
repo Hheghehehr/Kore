@@ -1,0 +1,12 @@
+// Copyright 2026 The Kore Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+module kore.mojom;
+
+// Stable Mojo surface for the essential omnibox / address-bar module.
+interface OmniboxModule {
+  GetText() => (string text);
+  SetText(string text) => (bool ok);
+  AcceptInput(string text) => (bool accepted);
+};

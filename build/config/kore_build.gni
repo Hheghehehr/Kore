@@ -1,0 +1,11 @@
+# Copyright 2026 The Kore Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Imported from Chromium's //build/config/chrome_build.gni by a one-line patch.
+# Keep this file cheap: it is pulled into a large fraction of GN files.
+
+declare_args() {
+  # Safe mode starts only required modules (navigation and settings).
+  kore_safe_mode_default = false
+}

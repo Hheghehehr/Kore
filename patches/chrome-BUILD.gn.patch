@@ -1,0 +1,22 @@
+--- a/chrome/BUILD.gn
++++ b/chrome/BUILD.gn
+@@ -412,6 +412,9 @@
+     if (is_chrome_for_testing) {
+       deps += [ "//chrome/browser/chrome_for_testing:browser" ]
+     }
++
++    # Kore overlay: link the module runtime into the browser binary.
++    deps += [ "//kore" ]
+   }
+ 
+   # TODO(crbug.com/40204298): Make this work on other platforms.
+@@ -1384,6 +1387,9 @@
+       deps += [ "//chrome/browser/chrome_for_testing:browser" ]
+     }
+ 
++    # Kore overlay: link the module runtime into the Mac framework.
++    deps += [ "//kore" ]
++
+     if (is_component_build) {
+       frameworks = [ "Carbon.framework" ]
+     }

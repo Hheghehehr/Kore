@@ -1,0 +1,14 @@
+# Kore release build for Linux x64.
+# is_chrome_branded stays false: Kore branding comes from the overlay, not
+# Google's src-internal Chrome assets. PGO profiles are not checked out.
+target_os = "linux"
+target_cpu = "x64"
+is_debug = false
+is_component_build = false
+is_official_build = true
+is_chrome_branded = false
+symbol_level = 0
+blink_symbol_level = 0
+chrome_pgo_phase = 0
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
