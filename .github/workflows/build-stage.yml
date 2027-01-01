@@ -1,0 +1,119 @@
+name: Build stage
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        required: true
+        type: string
+      preset:
+        required: true
+        type: string
+      stage:
+        required: true
+        type: number
+      previous_artifact:
+        required: false
+        type: string
+        default: ""
+      platform:
+        required: true
+        type: string
+    outputs:
+      status:
+        value: ${{ jobs.stage.outputs.status }}
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    name: ${{ inputs.platform }} stage ${{ inputs.stage }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 350
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Record job start
+        run: date +%s > "$RUNNER_TEMP/kore-job-start"
+
+      - name: Free disk
+        run: python3 scripts/ci_github.py free-disk
+
+      - name: Select Xcode 26.6 and confirm an Intel host
+        if: inputs.platform == 'mac'
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "x86_64"
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
+          sdk="$(xcrun --show-sdk-version)"
+          echo "SDK $sdk"
+          python3 -c "import sys; v=tuple(map(int, sys.argv[1].split('.')[:2])); sys.exit(0 if v >= (26, 5) else 1)" "$sdk"
+
+      - name: Install Linux build dependencies
+        if: inputs.platform == 'linux'
+        run: |
+          set -euo pipefail
+          # The Chromium tarball is fetched in prepare. Install the usual
+          # compiler packages now so the later hook does not need a prompt.
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            clang lld llvm ninja-build pkg-config python3 git curl
+
+      - name: Download previous build state
+        if: inputs.previous_artifact != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.previous_artifact }}
+          path: ${{ runner.temp }}/kore-state
+
+      - name: Fetch Chromium, sync, patch, and generate
+        run: python3 scripts/ci_github.py prepare --preset "${{ inputs.preset }}"
+
+      - name: Restore previous out/ directory
+        if: inputs.previous_artifact != ''
+        run: |
+          python3 scripts/ci_github.py unpack --preset "${{ inputs.preset }}" --src "$RUNNER_TEMP/kore-state"
+          python3 scripts/ci_github.py gen --preset "${{ inputs.preset }}"
+
+      - name: Build until finished or the job budget expires
+        id: build
+        run: |
+          set -euo pipefail
+          started="$(cat "$RUNNER_TEMP/kore-job-start")"
+          python3 scripts/ci_github.py build \
+            --preset "${{ inputs.preset }}" \
+            --started "$started" \
+            --status-file "$RUNNER_TEMP/kore-status"
+          status="$(tr -d '[:space:]' < "$RUNNER_TEMP/kore-status")"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Pack build state for the next stage
+        if: steps.build.outputs.status == 'running'
+        run: python3 scripts/ci_github.py pack --preset "${{ inputs.preset }}" --dest "$RUNNER_TEMP/kore-pack"
+
+      - name: Upload build state
+        if: steps.build.outputs.status == 'running'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kore-${{ inputs.platform }}-state-${{ inputs.stage }}
+          path: ${{ runner.temp }}/kore-pack
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Package Kore
+        if: steps.build.outputs.status == 'finished'
+        run: python3 scripts/ci_github.py package --preset "${{ inputs.preset }}" --dest "$RUNNER_TEMP/kore-dist"
+
+      - name: Upload packaged Kore
+        if: steps.build.outputs.status == 'finished'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kore-${{ inputs.platform }}-${{ inputs.preset }}
+          path: ${{ runner.temp }}/kore-dist
+          retention-days: 14
+          if-no-files-found: error

@@ -36,6 +36,8 @@ origin({
         "python3 scripts/gn_gen.py --preset linux-x64-release --dry-run",
         "python3 scripts/gn_gen.py --preset mac-x64-debug --dry-run",
         "python3 scripts/gn_gen.py --preset mac-x64-release --dry-run",
+        "python3 scripts/gn_gen.py --preset linux-x64-ci --dry-run",
+        "python3 scripts/gn_gen.py --preset mac-x64-ci --dry-run",
         "python3 scripts/build.py --preset linux-x64-debug --dry-run",
         "python3 scripts/build.py --preset mac-x64-debug --dry-run",
       ],

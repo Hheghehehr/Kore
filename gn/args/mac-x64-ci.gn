@@ -1,0 +1,13 @@
+# CI build for macOS x64 on the macos-26-intel runner.
+# That runner has 4 CPUs and 14 GB RAM. Official/LTO builds are a poor fit.
+target_os = "mac"
+target_cpu = "x64"
+is_debug = false
+is_component_build = false
+is_official_build = false
+is_chrome_branded = false
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+chrome_pgo_phase = 0
+use_system_xcode = true

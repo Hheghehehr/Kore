@@ -28,6 +28,8 @@ PRESETS = {
     "linux-x64-release": "gn/args/linux-x64-release.gn",
     "mac-x64-debug": "gn/args/mac-x64-debug.gn",
     "mac-x64-release": "gn/args/mac-x64-release.gn",
+    "linux-x64-ci": "gn/args/linux-x64-ci.gn",
+    "mac-x64-ci": "gn/args/mac-x64-ci.gn",
 }
 
 

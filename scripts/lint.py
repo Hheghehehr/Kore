@@ -89,6 +89,12 @@ def check_required() -> list[str]:
         "gn/args/linux-x64-release.gn",
         "gn/args/mac-x64-debug.gn",
         "gn/args/mac-x64-release.gn",
+        "gn/args/linux-x64-ci.gn",
+        "gn/args/mac-x64-ci.gn",
+        ".github/workflows/check.yml",
+        ".github/workflows/build.yml",
+        ".github/workflows/build-stage.yml",
+        "scripts/ci_github.py",
         "modules/schema/module_manifest.schema.json",
         "modules/mojom/tabs.mojom",
         "modules/mojom/omnibox.mojom",
@@ -128,6 +134,8 @@ def check_presets() -> list[str]:
         "gn/args/linux-x64-release.gn": ('target_os = "linux"', 'target_cpu = "x64"'),
         "gn/args/mac-x64-debug.gn": ('target_os = "mac"', 'target_cpu = "x64"'),
         "gn/args/mac-x64-release.gn": ('target_os = "mac"', 'target_cpu = "x64"'),
+        "gn/args/linux-x64-ci.gn": ('target_os = "linux"', 'target_cpu = "x64"'),
+        "gn/args/mac-x64-ci.gn": ('target_os = "mac"', 'target_cpu = "x64"'),
     }
     for rel, needles in expect.items():
         text = (ROOT / rel).read_text(encoding="utf-8")

@@ -189,12 +189,93 @@ Developer builds may show keychain and firewall prompts. Chromium documents
 `--use-mock-keychain --disable-features=DialMediaRouteProvider` for local
 builds.
 
-## What CI does not do
+## GitHub Actions
 
-`origin.ci.ts` runs lint, host-side module tests, and script dry-runs. It
-does not fetch Chromium and does not compile the browser. A full build does
-not fit in the lightweight CI sandbox, and Mac builds additionally need
-Xcode on a Mac.
+The public repository is https://github.com/Hheghehehr/Kore.
+
+### Lightweight checks
+
+`.github/workflows/check.yml` runs on every push and pull request. It lints
+the overlay, runs the host module tests, and dry-runs the fetch and build
+scripts. It does not download Chromium and does not compile the browser.
+
+### Full builds
+
+`.github/workflows/build.yml` builds Linux x64 and macOS x64. It does not
+run on ordinary pushes. Start it in either of these ways:
+
+1. Open the repository on GitHub, go to **Actions**, choose **Build Kore**,
+   then **Run workflow**. Pick `both`, `linux`, or `mac`.
+2. Push a tag named `v*` (for example `v0.1.0`). A tag builds both targets.
+
+From the GitHub CLI, after `gh auth login`:
+
+```shell
+gh workflow run build.yml --repo Hheghehehr/Kore -f target=both
+gh run list --repo Hheghehehr/Kore --workflow=build.yml
+```
+
+Each target is a chain of up to 12 jobs. A GitHub-hosted job stops at 6
+hours, so each stage compiles until about 45 minutes before that limit,
+saves `out/`, and the next stage resumes. When ninja finishes, the workflow
+uploads:
+
+| Target | Artifact | Contents |
+| --- | --- | --- |
+| Linux x64 | `kore-linux-linux-x64-ci` | `kore-linux-x64.tar.gz` |
+| macOS x64 | `kore-mac-mac-x64-ci` | `Kore-mac-x64.app.zip` and `Kore-mac-x64.dmg` |
+
+Download them from the workflow run page, under **Artifacts**. Intermediate
+`out/` archives are kept for one day and are not the browser package.
+
+The CI presets are `linux-x64-ci` and `mac-x64-ci`: release-mode, no
+official/LTO build, `symbol_level = 0`. That is what fits a 4-core hosted
+runner. Local debug builds still use the debug presets.
+
+sccache is not used. The repository cache limit is 10 GB, which cannot hold
+a useful Chromium object cache.
+
+### Runner facts checked on 2027-01-01
+
+Standard runners on this public repository are free. Specs from GitHub's
+runner reference:
+
+| Label | CPU | RAM | Disk listed by GitHub |
+| --- | --- | --- | --- |
+| `ubuntu-24.04` | 4 | 16 GB | 14 GB SSD |
+| `macos-26-intel` | 4 | 14 GB | 14 GB SSD |
+| `macos-15-intel` | 4 | 14 GB | 14 GB SSD |
+
+GitHub documents 14 GB of SSD for these standard runners. Public Linux
+runners have sometimes had more free space than that, but 14 GB is the
+only guaranteed figure. The workflow deletes unused toolchains before it
+fetches Chromium. A build can still fail with `No space left on device`
+if the runner lands on the small disk.
+
+`macos-26-intel` is the Intel Mac runner this workflow uses. The macOS 26
+image is macOS 26.7.3, default Xcode 26.6 (17F113), and SDK macOS 26.5.
+That meets Chromium 159's Intel host requirement of Universal Xcode 26.6
+on macOS 26.2 or newer. The job checks `uname -m`, selects Xcode 26.6, and
+fails if the SDK is older than 26.5.
+
+`macos-15-intel` is not used. That image is macOS 15.8.3 and its newest
+Xcode is 26.3 with SDK 26.2, which is below the Intel host requirement.
+macOS 15 runner deprecation starts on 2027-08-02 and retirement is
+2027-11-29. GitHub has said x86_64 macOS runner support ends with the
+macOS 15 Intel image. After that, the fallback is to build
+`target_cpu = "x64"` on an Apple silicon runner such as `macos-26`. That
+cross build is supported by Chromium, but the standard Apple silicon
+runner has 3 CPUs and 7 GB RAM, which is a worse fit than the Intel
+runner.
+
+The Mac runner has 14 GB RAM, under Chromium's "more than 16 GB is highly
+recommended" note. The CI preset avoids an official build for that reason.
+A successful Mac Actions build has not been run from this tree yet.
+
+## What the Origin check does
+
+`origin.ci.ts` runs the same lightweight lint, host tests, and script
+dry-runs. It does not fetch Chromium and does not compile the browser.
 
 ## Lightweight checks without Chromium
 

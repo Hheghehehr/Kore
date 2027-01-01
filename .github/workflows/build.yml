@@ -1,0 +1,429 @@
+name: Build Kore
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which first-class target to build
+        type: choice
+        required: true
+        default: both
+        options:
+          - both
+          - linux
+          - mac
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kore-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+
+  linux-1:
+    name: linux stage 1
+    if: github.event_name == 'push' || inputs.target == 'both' || inputs.target == 'linux'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: ubuntu-24.04
+      preset: linux-x64-ci
+      stage: 1
+      platform: linux
+
+  linux-2:
+    name: linux stage 2
+    needs: linux-1
+    if: needs.linux-1.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: ubuntu-24.04
+      preset: linux-x64-ci
+      stage: 2
+      platform: linux
+      previous_artifact: kore-linux-state-1
+
+  linux-3:
+    name: linux stage 3
+    needs: linux-2
+    if: needs.linux-2.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: ubuntu-24.04
+      preset: linux-x64-ci
+      stage: 3
+      platform: linux
+      previous_artifact: kore-linux-state-2
+
+  linux-4:
+    name: linux stage 4
+    needs: linux-3
+    if: needs.linux-3.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: ubuntu-24.04
+      preset: linux-x64-ci
+      stage: 4
+      platform: linux
+      previous_artifact: kore-linux-state-3
+
+  linux-5:
+    name: linux stage 5
+    needs: linux-4
+    if: needs.linux-4.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: ubuntu-24.04
+      preset: linux-x64-ci
+      stage: 5
+      platform: linux
+      previous_artifact: kore-linux-state-4
+
+  linux-6:
+    name: linux stage 6
+    needs: linux-5
+    if: needs.linux-5.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: ubuntu-24.04
+      preset: linux-x64-ci
+      stage: 6
+      platform: linux
+      previous_artifact: kore-linux-state-5
+
+  linux-7:
+    name: linux stage 7
+    needs: linux-6
+    if: needs.linux-6.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: ubuntu-24.04
+      preset: linux-x64-ci
+      stage: 7
+      platform: linux
+      previous_artifact: kore-linux-state-6
+
+  linux-8:
+    name: linux stage 8
+    needs: linux-7
+    if: needs.linux-7.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: ubuntu-24.04
+      preset: linux-x64-ci
+      stage: 8
+      platform: linux
+      previous_artifact: kore-linux-state-7
+
+  linux-9:
+    name: linux stage 9
+    needs: linux-8
+    if: needs.linux-8.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: ubuntu-24.04
+      preset: linux-x64-ci
+      stage: 9
+      platform: linux
+      previous_artifact: kore-linux-state-8
+
+  linux-10:
+    name: linux stage 10
+    needs: linux-9
+    if: needs.linux-9.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: ubuntu-24.04
+      preset: linux-x64-ci
+      stage: 10
+      platform: linux
+      previous_artifact: kore-linux-state-9
+
+  linux-11:
+    name: linux stage 11
+    needs: linux-10
+    if: needs.linux-10.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: ubuntu-24.04
+      preset: linux-x64-ci
+      stage: 11
+      platform: linux
+      previous_artifact: kore-linux-state-10
+
+  linux-12:
+    name: linux stage 12
+    needs: linux-11
+    if: needs.linux-11.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: ubuntu-24.04
+      preset: linux-x64-ci
+      stage: 12
+      platform: linux
+      previous_artifact: kore-linux-state-11
+
+  mac-1:
+    name: mac stage 1
+    if: github.event_name == 'push' || inputs.target == 'both' || inputs.target == 'mac'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: macos-26-intel
+      preset: mac-x64-ci
+      stage: 1
+      platform: mac
+
+  mac-2:
+    name: mac stage 2
+    needs: mac-1
+    if: needs.mac-1.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: macos-26-intel
+      preset: mac-x64-ci
+      stage: 2
+      platform: mac
+      previous_artifact: kore-mac-state-1
+
+  mac-3:
+    name: mac stage 3
+    needs: mac-2
+    if: needs.mac-2.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: macos-26-intel
+      preset: mac-x64-ci
+      stage: 3
+      platform: mac
+      previous_artifact: kore-mac-state-2
+
+  mac-4:
+    name: mac stage 4
+    needs: mac-3
+    if: needs.mac-3.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: macos-26-intel
+      preset: mac-x64-ci
+      stage: 4
+      platform: mac
+      previous_artifact: kore-mac-state-3
+
+  mac-5:
+    name: mac stage 5
+    needs: mac-4
+    if: needs.mac-4.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: macos-26-intel
+      preset: mac-x64-ci
+      stage: 5
+      platform: mac
+      previous_artifact: kore-mac-state-4
+
+  mac-6:
+    name: mac stage 6
+    needs: mac-5
+    if: needs.mac-5.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: macos-26-intel
+      preset: mac-x64-ci
+      stage: 6
+      platform: mac
+      previous_artifact: kore-mac-state-5
+
+  mac-7:
+    name: mac stage 7
+    needs: mac-6
+    if: needs.mac-6.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: macos-26-intel
+      preset: mac-x64-ci
+      stage: 7
+      platform: mac
+      previous_artifact: kore-mac-state-6
+
+  mac-8:
+    name: mac stage 8
+    needs: mac-7
+    if: needs.mac-7.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: macos-26-intel
+      preset: mac-x64-ci
+      stage: 8
+      platform: mac
+      previous_artifact: kore-mac-state-7
+
+  mac-9:
+    name: mac stage 9
+    needs: mac-8
+    if: needs.mac-8.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: macos-26-intel
+      preset: mac-x64-ci
+      stage: 9
+      platform: mac
+      previous_artifact: kore-mac-state-8
+
+  mac-10:
+    name: mac stage 10
+    needs: mac-9
+    if: needs.mac-9.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: macos-26-intel
+      preset: mac-x64-ci
+      stage: 10
+      platform: mac
+      previous_artifact: kore-mac-state-9
+
+  mac-11:
+    name: mac stage 11
+    needs: mac-10
+    if: needs.mac-10.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: macos-26-intel
+      preset: mac-x64-ci
+      stage: 11
+      platform: mac
+      previous_artifact: kore-mac-state-10
+
+  mac-12:
+    name: mac stage 12
+    needs: mac-11
+    if: needs.mac-11.outputs.status == 'running'
+    uses: ./.github/workflows/build-stage.yml
+    with:
+      runner: macos-26-intel
+      preset: mac-x64-ci
+      stage: 12
+      platform: mac
+      previous_artifact: kore-mac-state-11
+
+  linux-result:
+    name: linux result
+    needs: [linux-1, linux-2, linux-3, linux-4, linux-5, linux-6, linux-7, linux-8, linux-9, linux-10, linux-11, linux-12]
+    if: always() && (github.event_name == 'push' || inputs.target == 'both' || inputs.target == 'linux')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require a finished build
+        env:
+          S1: ${{ needs.linux-1.outputs.status }}
+          R1: ${{ needs.linux-1.result }}
+          S2: ${{ needs.linux-2.outputs.status }}
+          R2: ${{ needs.linux-2.result }}
+          S3: ${{ needs.linux-3.outputs.status }}
+          R3: ${{ needs.linux-3.result }}
+          S4: ${{ needs.linux-4.outputs.status }}
+          R4: ${{ needs.linux-4.result }}
+          S5: ${{ needs.linux-5.outputs.status }}
+          R5: ${{ needs.linux-5.result }}
+          S6: ${{ needs.linux-6.outputs.status }}
+          R6: ${{ needs.linux-6.result }}
+          S7: ${{ needs.linux-7.outputs.status }}
+          R7: ${{ needs.linux-7.result }}
+          S8: ${{ needs.linux-8.outputs.status }}
+          R8: ${{ needs.linux-8.result }}
+          S9: ${{ needs.linux-9.outputs.status }}
+          R9: ${{ needs.linux-9.result }}
+          S10: ${{ needs.linux-10.outputs.status }}
+          R10: ${{ needs.linux-10.result }}
+          S11: ${{ needs.linux-11.outputs.status }}
+          R11: ${{ needs.linux-11.result }}
+          S12: ${{ needs.linux-12.outputs.status }}
+          R12: ${{ needs.linux-12.result }}
+        run: |
+          set -euo pipefail
+          finished=0
+          failed=0
+          for i in $(seq 1 12); do
+            status_var="S${i}"
+            result_var="R${i}"
+            status="${!status_var}"
+            result="${!result_var}"
+            echo "stage $i: result=$result status=${status:-none}"
+            if [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
+              failed=1
+            fi
+            if [ "$status" = "finished" ]; then
+              finished=1
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "A build stage failed."
+            exit 1
+          fi
+          if [ "$finished" -ne 1 ]; then
+            echo "The linux build did not finish within 12 stages."
+            exit 1
+          fi
+          echo "Packaged Kore is in the workflow artifacts."
+
+  mac-result:
+    name: mac result
+    needs: [mac-1, mac-2, mac-3, mac-4, mac-5, mac-6, mac-7, mac-8, mac-9, mac-10, mac-11, mac-12]
+    if: always() && (github.event_name == 'push' || inputs.target == 'both' || inputs.target == 'mac')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require a finished build
+        env:
+          S1: ${{ needs.mac-1.outputs.status }}
+          R1: ${{ needs.mac-1.result }}
+          S2: ${{ needs.mac-2.outputs.status }}
+          R2: ${{ needs.mac-2.result }}
+          S3: ${{ needs.mac-3.outputs.status }}
+          R3: ${{ needs.mac-3.result }}
+          S4: ${{ needs.mac-4.outputs.status }}
+          R4: ${{ needs.mac-4.result }}
+          S5: ${{ needs.mac-5.outputs.status }}
+          R5: ${{ needs.mac-5.result }}
+          S6: ${{ needs.mac-6.outputs.status }}
+          R6: ${{ needs.mac-6.result }}
+          S7: ${{ needs.mac-7.outputs.status }}
+          R7: ${{ needs.mac-7.result }}
+          S8: ${{ needs.mac-8.outputs.status }}
+          R8: ${{ needs.mac-8.result }}
+          S9: ${{ needs.mac-9.outputs.status }}
+          R9: ${{ needs.mac-9.result }}
+          S10: ${{ needs.mac-10.outputs.status }}
+          R10: ${{ needs.mac-10.result }}
+          S11: ${{ needs.mac-11.outputs.status }}
+          R11: ${{ needs.mac-11.result }}
+          S12: ${{ needs.mac-12.outputs.status }}
+          R12: ${{ needs.mac-12.result }}
+        run: |
+          set -euo pipefail
+          finished=0
+          failed=0
+          for i in $(seq 1 12); do
+            status_var="S${i}"
+            result_var="R${i}"
+            status="${!status_var}"
+            result="${!result_var}"
+            echo "stage $i: result=$result status=${status:-none}"
+            if [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
+              failed=1
+            fi
+            if [ "$status" = "finished" ]; then
+              finished=1
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "A build stage failed."
+            exit 1
+          fi
+          if [ "$finished" -ne 1 ]; then
+            echo "The mac build did not finish within 12 stages."
+            exit 1
+          fi
+          echo "Packaged Kore is in the workflow artifacts."
+

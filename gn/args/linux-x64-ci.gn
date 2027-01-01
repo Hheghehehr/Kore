@@ -1,0 +1,13 @@
+# CI build for Linux x64 on GitHub-hosted runners.
+# Not an official build: LTO and a 4-core / 16 GB runner do not mix well.
+# symbol_level 0 keeps the out/ tree small enough to pass between chained jobs.
+target_os = "linux"
+target_cpu = "x64"
+is_debug = false
+is_component_build = false
+is_official_build = false
+is_chrome_branded = false
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+chrome_pgo_phase = 0

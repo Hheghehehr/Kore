@@ -49,7 +49,7 @@ repository is symlinked to `.chromium/src/kore`.
 ## Documentation
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — overlay strategy and module system
-- [BUILDING.md](BUILDING.md) — machine requirements and how to build
+- [BUILDING.md](BUILDING.md) — machine requirements, local builds, and GitHub Actions
 - [CONTRIBUTING.md](CONTRIBUTING.md) — change rules and Chromium rebases
 - [ROADMAP.md](ROADMAP.md) — six phases
 
