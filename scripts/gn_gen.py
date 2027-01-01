@@ -8,17 +8,16 @@
 from __future__ import annotations
 
 import argparse
-import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from depot_tools import check_depot_tools, depot_env, ensure_depot_tools  # noqa: E402
 from kore_paths import (  # noqa: E402
     chromium_src,
     default_preset,
-    depot_tools_dir,
     die,
     overlay_root,
 )
@@ -57,12 +56,14 @@ def main() -> int:
     if not src.exists():
         die(f"Chromium src not found: {src}")
 
+    ensure_depot_tools()
+    check_depot_tools()
+
     out_dir = src / out
     out_dir.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(preset_path, out_dir / "args.gn")
 
-    env = os.environ.copy()
-    env["PATH"] = str(depot_tools_dir()) + os.pathsep + env.get("PATH", "")
+    env = depot_env()
     gn = shutil.which("gn", path=env["PATH"]) or "gn"
     subprocess.check_call([gn, "gen", out, f"--args={preset_path.read_text()}"],
                           cwd=src, env=env)

@@ -95,6 +95,7 @@ def check_required() -> list[str]:
         ".github/workflows/build.yml",
         ".github/workflows/build-stage.yml",
         "scripts/ci_github.py",
+        "scripts/depot_tools.py",
         "modules/schema/module_manifest.schema.json",
         "modules/mojom/tabs.mojom",
         "modules/mojom/omnibox.mojom",
