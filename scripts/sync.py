@@ -11,12 +11,12 @@ Run after scripts/bootstrap.py. Safe to re-run.
 from __future__ import annotations
 
 import argparse
-import os
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from depot_tools import depot_env, ensure_depot_tools  # noqa: E402
 from kore_paths import (  # noqa: E402
     chromium_root,
     chromium_src,
@@ -36,11 +36,7 @@ def run(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = No
 
 
 def path_env() -> dict[str, str]:
-    env = os.environ.copy()
-    depot = str(depot_tools_dir())
-    env["PATH"] = depot + os.pathsep + env.get("PATH", "")
-    env["DEPOT_TOOLS_UPDATE"] = "0"
-    return env
+    return depot_env()
 
 
 def main() -> int:
@@ -62,6 +58,9 @@ def main() -> int:
     if args.no_history:
         bootstrap.append("--no-history")
     run(bootstrap, dry_run=False)
+
+    if not args.dry_run:
+        ensure_depot_tools()
 
     if not args.dry_run and not src.exists():
         die(f"Chromium src missing after bootstrap: {src}")

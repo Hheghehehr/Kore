@@ -31,3 +31,14 @@ jobs:
           python3 scripts/build.py --preset linux-x64-debug --dry-run
           python3 scripts/build.py --preset mac-x64-debug --dry-run
           python3 scripts/ci_github.py free-disk
+      - name: Bootstrap depot_tools
+        run: python3 scripts/ci_github.py bootstrap-depot-tools
+
+  depot-tools-mac:
+    name: Bootstrap depot_tools on macOS Intel
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone, bootstrap, and verify depot_tools
+        run: python3 scripts/ci_github.py bootstrap-depot-tools

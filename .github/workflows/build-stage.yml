@@ -39,6 +39,9 @@ jobs:
       - name: Record job start
         run: date +%s > "$RUNNER_TEMP/kore-job-start"
 
+      - name: Bootstrap depot_tools
+        run: python3 scripts/ci_github.py bootstrap-depot-tools
+
       - name: Free disk
         run: python3 scripts/ci_github.py free-disk
 

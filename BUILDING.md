@@ -40,6 +40,10 @@ python3 scripts/gn_gen.py --config debug
 python3 scripts/build.py --config debug
 ```
 
+`bootstrap.py` clones Chromium's depot_tools and runs `ensure_bootstrap`.
+A clone alone is not enough: `gn` needs `python3_bin_reldir.txt`, which that
+bootstrap step writes.
+
 Useful flags:
 
 - `bootstrap.py --no-history` shallow-clones the pinned tag
@@ -196,8 +200,9 @@ The public repository is https://github.com/Hheghehehr/Kore.
 ### Lightweight checks
 
 `.github/workflows/check.yml` runs on every push and pull request. It lints
-the overlay, runs the host module tests, and dry-runs the fetch and build
-scripts. It does not download Chromium and does not compile the browser.
+the overlay, runs the host module tests, dry-runs the fetch and build
+scripts, and bootstraps depot_tools on Linux and on `macos-26-intel`. It
+does not download Chromium and does not compile the browser.
 
 ### Full builds
 
@@ -215,7 +220,10 @@ gh workflow run build.yml --repo Hheghehehr/Kore -f target=both
 gh run list --repo Hheghehehr/Kore --workflow=build.yml
 ```
 
-Each target is a chain of up to 12 jobs. A GitHub-hosted job stops at 6
+Each target is a chain of up to 12 jobs. Every stage clones depot_tools if
+needed, runs `ensure_bootstrap`, and checks that depot_tools' hermetic
+Python can start before it frees disk or fetches Chromium. A missing
+bootstrap therefore fails in minutes. A GitHub-hosted job stops at 6
 hours, so each stage compiles until about 45 minutes before that limit,
 saves `out/`, and the next stage resumes. When ninja finishes, the workflow
 uploads:

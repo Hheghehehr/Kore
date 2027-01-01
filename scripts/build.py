@@ -8,14 +8,14 @@
 from __future__ import annotations
 
 import argparse
-import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kore_paths import chromium_src, default_preset, depot_tools_dir, die  # noqa: E402
+from depot_tools import check_depot_tools, depot_env, ensure_depot_tools  # noqa: E402
+from kore_paths import chromium_src, default_preset, die  # noqa: E402
 
 
 def main() -> int:
@@ -40,8 +40,9 @@ def main() -> int:
         return 0
     if not src.exists():
         die(f"Chromium src not found: {src}")
-    env = os.environ.copy()
-    env["PATH"] = str(depot_tools_dir()) + os.pathsep + env.get("PATH", "")
+    ensure_depot_tools()
+    check_depot_tools()
+    env = depot_env()
     autoninja = shutil.which("autoninja", path=env["PATH"])
     if autoninja is None:
         die("autoninja not found. Run bootstrap/sync so depot_tools is on PATH.")

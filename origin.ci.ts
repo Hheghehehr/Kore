@@ -32,6 +32,7 @@ origin({
       steps: [
         "python3 scripts/check_host.py",
         "python3 scripts/bootstrap.py --dry-run --skip-chromium",
+        "python3 scripts/sync.py --dry-run",
         "python3 scripts/gn_gen.py --preset linux-x64-debug --dry-run",
         "python3 scripts/gn_gen.py --preset linux-x64-release --dry-run",
         "python3 scripts/gn_gen.py --preset mac-x64-debug --dry-run",

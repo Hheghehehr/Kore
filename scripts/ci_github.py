@@ -7,6 +7,8 @@
 
 Subcommands:
   free-disk   delete unused runner toolchains and print free space
+  bootstrap-depot-tools
+              clone depot_tools, run ensure_bootstrap, and fail if gn cannot start
   prepare     fetch the pinned Chromium tarball, sync deps, apply Kore patches
   build       run ninja until the target finishes or the job budget expires
   pack        archive out/<preset> for the next job, split under the artifact limit
@@ -29,10 +31,14 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from depot_tools import (  # noqa: E402
+    check_depot_tools,
+    depot_env,
+    ensure_depot_tools,
+)
 from kore_paths import (  # noqa: E402
     chromium_root,
     chromium_src,
-    depot_tools_dir,
     die,
     overlay_root,
     read_pin,
@@ -128,21 +134,9 @@ def free_disk() -> None:
         )
 
 
-def depot_env() -> dict[str, str]:
-    env = os.environ.copy()
-    env["PATH"] = str(depot_tools_dir()) + os.pathsep + env.get("PATH", "")
-    env["DEPOT_TOOLS_UPDATE"] = "0"
-    env["DEPOT_TOOLS_WIN_TOOLCHAIN"] = "0"
-    return env
-
-
-def ensure_depot_tools() -> None:
-    dest = depot_tools_dir()
-    if (dest / "gclient").exists():
-        return
-    run(["git", "clone", "--depth", "1",
-         "https://chromium.googlesource.com/chromium/tools/depot_tools.git",
-         str(dest)])
+def bootstrap_depot_tools_cmd() -> None:
+    ensure_depot_tools()
+    check_depot_tools()
 
 
 def download(url: str, dest: Path) -> None:
@@ -204,6 +198,7 @@ def mount_overlay() -> None:
 def prepare(preset: str) -> None:
     pin = read_pin()
     ensure_depot_tools()
+    check_depot_tools()
     fetch_tarball(pin)
     write_gclient(pin)
     mount_overlay()
@@ -231,6 +226,8 @@ def prepare(preset: str) -> None:
 
 
 def gen(preset: str) -> None:
+    ensure_depot_tools()
+    check_depot_tools()
     mount_overlay()
     out = chromium_src() / "out" / preset
     out.mkdir(parents=True, exist_ok=True)
@@ -243,6 +240,8 @@ def gen(preset: str) -> None:
 
 def build(preset: str, started: float) -> str:
     src = chromium_src()
+    ensure_depot_tools()
+    check_depot_tools()
     env = depot_env()
     elapsed = time.time() - started
     remaining = int(JOB_LIMIT_SEC - PACK_RESERVE_SEC - elapsed)
@@ -404,6 +403,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("free-disk")
+    sub.add_parser("bootstrap-depot-tools")
     prep = sub.add_parser("prepare")
     prep.add_argument("--preset", required=True)
     gen_p = sub.add_parser("gen")
@@ -425,6 +425,8 @@ def main() -> int:
 
     if args.cmd == "free-disk":
         free_disk()
+    elif args.cmd == "bootstrap-depot-tools":
+        bootstrap_depot_tools_cmd()
     elif args.cmd == "prepare":
         prepare(args.preset)
     elif args.cmd == "gen":

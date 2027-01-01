@@ -3,7 +3,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-"""Fetch depot_tools and a Chromium checkout at the pinned tag.
+"""Fetch depot_tools, bootstrap it, and check out Chromium at the pinned tag.
 
 This does not compile Chromium. After bootstrap, run scripts/sync.py.
 """
@@ -11,23 +11,20 @@ This does not compile Chromium. After bootstrap, run scripts/sync.py.
 from __future__ import annotations
 
 import argparse
-import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from depot_tools import ensure_depot_tools  # noqa: E402
 from kore_paths import (  # noqa: E402
     chromium_root,
     chromium_src,
-    depot_tools_dir,
     die,
     overlay_root,
     read_pin,
 )
-
-DEPOT_TOOLS_URL = "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
 
 
 def run(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None,
@@ -36,16 +33,6 @@ def run(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = No
     if dry_run:
         return
     subprocess.check_call(cmd, cwd=cwd, env=env)
-
-
-def ensure_depot_tools(dry_run: bool) -> Path:
-    dest = depot_tools_dir()
-    if dest.exists() and (dest / "gclient").exists():
-        print(f"depot_tools already present at {dest}")
-        return dest
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    run(["git", "clone", "--depth", "1", DEPOT_TOOLS_URL, str(dest)], dry_run=dry_run)
-    return dest
 
 
 def write_gclient(root: Path, pin: dict[str, str], dry_run: bool) -> None:
@@ -132,7 +119,7 @@ def main() -> int:
     parser.add_argument(
         "--skip-chromium",
         action="store_true",
-        help="Only fetch depot_tools.",
+        help="Only fetch and bootstrap depot_tools.",
     )
     args = parser.parse_args()
     pin = read_pin()
